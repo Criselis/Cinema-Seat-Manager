@@ -82,6 +82,22 @@ function contarAsientos(sala: number[][]): { ocupados: number; disponibles: numb
   return { ocupados, disponibles: total - ocupados };
 }
 
+// Busca dos asientos libres contiguos horizontalmente en la misma fila
+// Retorna { fila, columna1, columna2 } si encuentra, o null si no hay
+function buscarContiguos(sala: number[][]): { fila: number; columna1: number; columna2: number } | null {
+  const filas = sala.length;
+  const columnas = sala[0].length;
+
+  for (let f = 0; f < filas; f++) {
+    for (let c = 0; c < columnas - 1; c++) {
+      if (sala[f][c] === 0 && sala[f][c + 1] === 0) {
+        return { fila: f, columna1: c, columna2: c + 1 };
+      }
+    }
+  }
+  return null;
+}
+
 // ─────────────────────────────────────────────
 // Demostración del sistema
 // ─────────────────────────────────────────────
@@ -116,6 +132,34 @@ console.log("\n=== SALA DE CINE DESPUÉS DE RESERVAS ===\n");
 mostrarSala(sala);
 
 // 7. Conteo final
+conteo = contarAsientos(sala);
+console.log(`\nAsientos ocupados: ${conteo.ocupados}`);
+console.log(`Asientos disponibles: ${conteo.disponibles}`);
+
+// 8. Buscar asientos contiguos disponibles
+console.log("\n--- Buscando dos asientos contiguos libres ---");
+const contiguos = buscarContiguos(sala);
+if (contiguos) {
+  console.log(`Encontrados: fila ${contiguos.fila}, columnas ${contiguos.columna1} y ${contiguos.columna2}`);
+  // Reservar los contiguos encontrados
+  console.log("\n--- Reservando los asientos contiguos ---");
+  reservarAsiento(sala, contiguos.fila, contiguos.columna1);
+  reservarAsiento(sala, contiguos.fila, contiguos.columna2);
+} else {
+  console.log("No hay dos asientos contiguos libres en toda la sala.");
+}
+
+// 9. Volver a buscar contiguos después de reservar
+console.log("\n--- Buscando otro par de contiguos ---");
+const contiguos2 = buscarContiguos(sala);
+if (contiguos2) {
+  console.log(`Encontrados: fila ${contiguos2.fila}, columnas ${contiguos2.columna1} y ${contiguos2.columna2}`);
+}
+
+// 10. Mostrar estado final después de contiguos
+console.log("\n=== SALA DE CINE DESPUÉS DE RESERVAR CONTIGUOS ===\n");
+mostrarSala(sala);
+
 conteo = contarAsientos(sala);
 console.log(`\nAsientos ocupados: ${conteo.ocupados}`);
 console.log(`Asientos disponibles: ${conteo.disponibles}`);
